@@ -1,0 +1,57 @@
+@page "/selecoes"
+@rendermode InteractiveServer
+@inject SelecaoService SelecaoService
+
+<PageTitle>Seleções — PortalCopa26</PageTitle>
+
+<div class="portal-page">
+    <div class="page-header">
+        <h1>Seleções</h1>
+        <p>48 seleções participantes da Copa do Mundo FIFA 2026</p>
+    </div>
+
+    <SelecoesFiltro OnFiltroChanged="OnFiltroChanged" />
+
+    @if (_selecoes.Count == 0)
+    {
+        <div class="empty-state">Nenhuma seleção encontrada.</div>
+    }
+    else
+    {
+        <div class="team-grid">
+            @foreach (var selecao in _selecoes)
+            {
+                <SelecaoCard Selecao="@selecao" OnSelecionar="AbrirModal" />
+            }
+        </div>
+    }
+</div>
+
+<SelecaoModal SelecaoId="@_selecaoSelecionadaId" OnFechar="FecharModal" />
+
+@code {
+    private List<SelecaoListaDto> _selecoes = [];
+    private string? _busca;
+    private string? _letraGrupo;
+    private int? _selecaoSelecionadaId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CarregarSelecoes();
+    }
+
+    private async Task OnFiltroChanged((string? Busca, string? LetraGrupo) filtro)
+    {
+        _busca = filtro.Busca;
+        _letraGrupo = filtro.LetraGrupo;
+        await CarregarSelecoes();
+    }
+
+    private async Task CarregarSelecoes()
+    {
+        _selecoes = await SelecaoService.GetSelecoesAsync(_busca, _letraGrupo);
+    }
+
+    private void AbrirModal(int selecaoId) => _selecaoSelecionadaId = selecaoId;
+    private void FecharModal() => _selecaoSelecionadaId = null;
+}

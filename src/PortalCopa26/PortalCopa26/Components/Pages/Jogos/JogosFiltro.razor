@@ -1,0 +1,26 @@
+<div class="toolbar">
+    <div class="filters">
+        <button class="filter-btn @(_grupo == "ALL" ? "active" : "")"
+                @onclick='() => Selecionar("ALL")'>Todos</button>
+        @foreach (var letra in _grupos)
+        {
+            var l = letra;
+            <button class="filter-btn @(_grupo == l ? "active" : "")"
+                    @onclick="() => Selecionar(l)">Grupo @l</button>
+        }
+    </div>
+    <NavLink href="/grupos" class="btn btn-outline btn-sm">Ver Grupos</NavLink>
+</div>
+
+@code {
+    [Parameter] public EventCallback<string> OnGrupoChanged { get; set; }
+
+    private string _grupo = "ALL";
+    private static readonly string[] _grupos = ["A","B","C","D","E","F","G","H","I","J","K","L"];
+
+    private async Task Selecionar(string grupo)
+    {
+        _grupo = grupo;
+        await OnGrupoChanged.InvokeAsync(grupo);
+    }
+}

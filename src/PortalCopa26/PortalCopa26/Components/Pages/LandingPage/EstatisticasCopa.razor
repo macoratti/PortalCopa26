@@ -1,0 +1,41 @@
+@inject ILandingPageService LandingService
+
+<div class="stat-strip">
+    <div class="stat-card">
+        <div class="stat-icon blue">🏆</div>
+        <div>
+            <div class="stat-val">@_stats.TotalSelecoes</div>
+            <div class="stat-lbl">Seleções</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon gold">📊</div>
+        <div>
+            <div class="stat-val">@_stats.TotalGrupos</div>
+            <div class="stat-lbl">Grupos</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green">⚽</div>
+        <div>
+            <div class="stat-val">@_stats.TotalJogos</div>
+            <div class="stat-lbl">Jogos</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon red">🌍</div>
+        <div>
+            <div class="stat-val">@_stats.TotalEstadios</div>
+            <div class="stat-lbl">Estádios</div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private EstatisticasDto _stats = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _stats = await LandingService.GetEstatisticasAsync();
+    }
+}

@@ -1,0 +1,65 @@
+@using PortalCopa26.Models
+
+<div class="sim-game">
+    <div class="sim-team r">
+        <span>@Jogo.NomeMandante</span>
+        <img src="@FlagUrl(Jogo.CodigoPaisMandante)"
+             alt="@Jogo.NomeMandante"
+             class="flag-xs"
+             onerror="this.style.display='none'" />
+    </div>
+
+    <div class="sim-inputs">
+        <input type="number" min="0" max="30"
+               class="sim-input"
+               value="@(_golsMandante?.ToString() ?? string.Empty)"
+               placeholder="—"
+               @onchange="OnMandanteChange" />
+        <span class="sim-sep">:</span>
+        <input type="number" min="0" max="30"
+               class="sim-input"
+               value="@(_golsVisitante?.ToString() ?? string.Empty)"
+               placeholder="—"
+               @onchange="OnVisitanteChange" />
+    </div>
+
+    <div class="sim-team">
+        <img src="@FlagUrl(Jogo.CodigoPaisVisitante)"
+             alt="@Jogo.NomeVisitante"
+             class="flag-xs"
+             onerror="this.style.display='none'" />
+        <span>@Jogo.NomeVisitante</span>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public SimuladorJogoDto Jogo { get; set; } = null!;
+    [Parameter] public EventCallback<(int JogoId, int? GolsMandante, int? GolsVisitante)> OnPlacarAlterado { get; set; }
+
+    private int? _golsMandante;
+    private int? _golsVisitante;
+
+    protected override void OnParametersSet()
+    {
+        _golsMandante  = Jogo.GolsMandante;
+        _golsVisitante = Jogo.GolsVisitante;
+    }
+
+    private static string FlagUrl(string codigo) =>
+        $"https://api.fifa.com/api/v3/picture/flags-sq-4/{codigo}";
+
+    private async Task OnMandanteChange(ChangeEventArgs e)
+    {
+        _golsMandante = ParseGol(e.Value?.ToString());
+        await OnPlacarAlterado.InvokeAsync((Jogo.JogoId, _golsMandante, _golsVisitante));
+    }
+
+    private async Task OnVisitanteChange(ChangeEventArgs e)
+    {
+        _golsVisitante = ParseGol(e.Value?.ToString());
+        await OnPlacarAlterado.InvokeAsync((Jogo.JogoId, _golsMandante, _golsVisitante));
+    }
+
+    private static int? ParseGol(string? valor) =>
+        string.IsNullOrWhiteSpace(valor) ? null : int.TryParse(valor, out var n) ? Math.Max(0, n) : null;
+}

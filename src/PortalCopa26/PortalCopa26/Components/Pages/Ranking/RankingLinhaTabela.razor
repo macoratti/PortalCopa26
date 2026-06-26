@@ -1,0 +1,44 @@
+@using PortalCopa26.Models
+
+<tr class="@_posClass">
+    <td style="width:3rem;font-weight:700;font-size:0.88rem;color:var(--txt-soft);padding:0.65rem 1rem">
+        @Item.Posicao
+    </td>
+    <td style="padding:0.65rem 1rem">
+        <div class="t-flag-row">
+            <img src="@Item.FlagUrl"
+                 alt="@Item.Nome"
+                 class="flag-xs"
+                 onerror="this.style.display='none'" />
+            <span style="font-weight:600;font-size:0.88rem;color:var(--txt)">@Item.Nome</span>
+        </div>
+    </td>
+    <td class="text-end" style="padding:0.65rem 1rem">
+        <div class="d-flex align-items-center justify-content-end gap-2">
+            <div style="width:80px;height:4px;background:var(--border);border-radius:2px;overflow:hidden">
+                <div style="width:@_barraWidth%;height:100%;background:var(--blue-lt);border-radius:2px"></div>
+            </div>
+            <span class="pts-chip">@Item.Pontuacao.ToString("N2", new System.Globalization.CultureInfo("pt-BR"))</span>
+        </div>
+    </td>
+    <td class="text-center" style="padding:0.65rem 1rem">
+        <span class="badge badge-group">Grp @Item.GrupoLetra</span>
+    </td>
+</tr>
+
+@code {
+    [Parameter, EditorRequired] public PortalCopa26.Models.RankingDto Item { get; set; } = default!;
+    [Parameter, EditorRequired] public decimal MaxPontuacao { get; set; }
+
+    private string _posClass => Item.Posicao switch
+    {
+        1 => "rank-1",
+        2 => "rank-2",
+        3 => "rank-3",
+        _ => string.Empty
+    };
+
+    private int _barraWidth => MaxPontuacao > 0
+        ? (int)Math.Round(Item.Pontuacao / MaxPontuacao * 100)
+        : 0;
+}

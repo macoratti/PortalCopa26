@@ -1,0 +1,10 @@
+| Fase             | Times | Jogos   | Datas              |
+|------------------|-------|---------|--------------------|
+| Fase de Grupos   | 48    | 72      | 11 jun – 2 jul     |
+| Oitavas de Final | 32    | 16      | 4 jul – 9 jul      |
+| Quartas de Final | 16    |  8      | 11 jul – 13 jul    |
+| Semifinais       |  8    |  4      | 15 jul – 16 jul    |
+| 3º Lugar         |  4    |  1      | 18 jul (Miami)     |
+| Final            |  2    |  1      | 19 jul (Nova York) |
+
+total de 102 jogos

@@ -1,0 +1,24 @@
+@using PortalCopa26.Models
+
+<div class="rank-top3-grid">
+    @foreach (var (item, idx) in Top3.Select((r, i) => (r, i)))
+    {
+        <div class="card" style="background:@_fundos[idx];border-color:@_bordas[idx];text-align:center;padding:1.5rem">
+            <div style="font-size:2rem;margin-bottom:0.75rem">@_medalhas[idx]</div>
+            <img src="@item.FlagUrl"
+                 alt="@item.Nome"
+                 style="width:56px;height:42px;object-fit:cover;border-radius:4px;margin:0 auto 0.75rem;box-shadow:0 2px 8px rgba(0,0,0,0.4)"
+                 onerror="this.style.display='none'" />
+            <div style="font-size:0.95rem;font-weight:700;margin-bottom:0.25rem;color:var(--txt)">@item.Nome</div>
+            <div style="font-size:0.72rem;color:var(--txt-soft)">@item.Pontuacao.ToString("N2", new System.Globalization.CultureInfo("pt-BR")) pontos</div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public List<PortalCopa26.Models.RankingDto> Top3 { get; set; } = [];
+
+    private static readonly string[] _medalhas = ["🥇", "🥈", "🥉"];
+    private static readonly string[] _fundos   = ["rgba(245,166,35,0.12)", "rgba(192,192,192,0.08)", "rgba(205,127,50,0.08)"];
+    private static readonly string[] _bordas   = ["rgba(245,166,35,0.35)", "rgba(192,192,192,0.2)",  "rgba(205,127,50,0.2)"];
+}

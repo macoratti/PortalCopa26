@@ -1,0 +1,57 @@
+@using PortalCopa26.Models
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="sim-card">
+            <div class="sim-card-head">@Grupo.Nome — Placares</div>
+            @foreach (var jogo in Jogos)
+            {
+                <SimuladorJogo Jogo="@jogo" OnPlacarAlterado="OnPlacarAlterado" />
+            }
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <h3>Classificação simulada — @Grupo.Nome</h3>
+                <div class="d-flex align-items-center gap-2" style="font-size:0.72rem;color:var(--txt-soft)">
+                    <span style="width:8px;height:8px;background:var(--green);border-radius:2px;display:inline-block"></span> Classifica
+                    <span style="width:8px;height:8px;background:var(--gold);border-radius:2px;display:inline-block;margin-left:4px"></span> Wildcard
+                </div>
+            </div>
+            <ClassificacaoGrupo Classificacao="@Classificacao" />
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3>Seleções do @Grupo.Nome</h3>
+            </div>
+            <div class="sel-grid">
+                @foreach (var sel in Grupo.Selecoes)
+                {
+                    <div class="sel-item">
+                        <img src="https://api.fifa.com/api/v3/picture/flags-sq-4/@sel.CodigoPais"
+                             alt="@sel.Nome"
+                             class="flag-xs"
+                             onerror="this.style.display='none'" />
+                        <div>
+                            <div class="sel-item-nome">@sel.Nome</div>
+                            @if (sel.PosicaoRankingFifa.HasValue)
+                            {
+                                <div class="sel-item-rank">Ranking #@sel.PosicaoRankingFifa</div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public GrupoSimuladorDto Grupo { get; set; } = null!;
+    [Parameter, EditorRequired] public List<SimuladorJogoDto> Jogos { get; set; } = [];
+    [Parameter, EditorRequired] public List<ClassificacaoItemDto> Classificacao { get; set; } = [];
+    [Parameter] public EventCallback<(int JogoId, int? GolsMandante, int? GolsVisitante)> OnPlacarAlterado { get; set; }
+}

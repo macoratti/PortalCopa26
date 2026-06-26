@@ -1,0 +1,39 @@
+@page "/"
+@rendermode InteractiveServer
+@inject ILandingPageService LandingService
+
+<PageTitle>PortalCopa26 — Copa do Mundo FIFA 2026</PageTitle>
+
+<HeroSection />
+
+<div class="portal-page">
+
+    <EstatisticasCopa />
+
+    <ProximosJogos />
+
+    <div class="ranking-grid">
+        <section class="section" style="margin-bottom:0">
+            <div class="section-header">
+                <h2 class="section-title">Ranking FIFA</h2>
+                <NavLink href="/ranking" class="btn btn-outline btn-sm">Ranking completo</NavLink>
+            </div>
+            <RankingFifaChart Labels="_rankingLabels" Dados="_rankingDados" />
+        </section>
+
+        <SimuladorPainel />
+    </div>
+
+</div>
+
+@code {
+    private string[] _rankingLabels = [];
+    private decimal[] _rankingDados = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var ranking = await LandingService.GetTopRankingAsync(10);
+        _rankingLabels = ranking.Select(r => $"{r.Posicao}. {r.NomeSelecao}").ToArray();
+        _rankingDados  = ranking.Select(r => r.Pontuacao).ToArray();
+    }
+}

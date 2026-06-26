@@ -1,0 +1,132 @@
+@page "/simulador"
+@rendermode InteractiveServer
+@inject SimuladorService SimuladorService
+@using PortalCopa26.Models
+@using PortalCopa26.Services
+
+<PageTitle>Simulador — PortalCopa26</PageTitle>
+
+<div class="portal-page">
+    <div class="page-header">
+        <h1>Simulador</h1>
+        <p>Informe os placares dos jogos e veja a classificação atualizada em tempo real</p>
+    </div>
+
+    <div class="card mb-3" style="border-color:rgba(0,100,200,0.3);background:rgba(0,100,200,0.06)">
+        <div class="card-body d-flex align-items-start gap-3 py-2">
+            <span style="font-size:1.3rem;line-height:1">💡</span>
+            <div>
+                <div style="font-size:0.8rem;font-weight:700;color:var(--txt)">Como usar o simulador</div>
+                <p style="font-size:0.72rem;color:var(--txt-soft);margin-top:0.25rem;margin-bottom:0">
+                    Digite os placares nos campos de cada jogo. A classificação do grupo é recalculada automaticamente.
+                    Use <strong>Limpar Grupo</strong> para zerar os resultados ou <strong>Limpar Tudo</strong> para reiniciar toda a simulação.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <SimuladorResumo TotalJogos="72" JogosSimulados="@JogosSimulados" />
+
+    <div class="toolbar mb-3">
+        <div class="group-tabs">
+            @foreach (var grupo in _grupos)
+            {
+                <button class="gtab @(grupo.Letra == _grupoAtivo ? "active" : "")"
+                        @onclick="() => MudarGrupo(grupo.Letra)">
+                    Grupo @grupo.Letra
+                </button>
+            }
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline btn-sm" @onclick="LimparGrupo">Limpar Grupo</button>
+            <button class="btn btn-outline btn-sm" @onclick="LimparTudo">Limpar Tudo</button>
+        </div>
+    </div>
+
+    @if (_grupoDto is not null)
+    {
+        <SimuladorGrupo Grupo="@_grupoDto"
+                        Jogos="@_jogosGrupoAtivo"
+                        Classificacao="@_classificacao"
+                        OnPlacarAlterado="OnPlacarAlterado" />
+    }
+</div>
+
+@code {
+    private int _simulacaoId;
+    private string _grupoAtivo = "A";
+    private List<GrupoSimuladorDto> _grupos = [];
+    private GrupoSimuladorDto? _grupoDto;
+    private List<SimuladorJogoDto> _jogosGrupoAtivo = [];
+    private List<ClassificacaoItemDto> _classificacao = [];
+    private Dictionary<int, (int? GolsMandante, int? GolsVisitante)> _placares = [];
+
+    private int JogosSimulados =>
+        _placares.Count(p => p.Value.GolsMandante is not null && p.Value.GolsVisitante is not null);
+
+    protected override async Task OnInitializedAsync()
+    {
+        _simulacaoId = await SimuladorService.ObterOuCriarSimulacaoAtualAsync();
+        _grupos      = await SimuladorService.GetGruposAsync();
+        _placares    = await SimuladorService.GetPlacaresPorJogoAsync(_simulacaoId);
+        await CarregarGrupo(_grupoAtivo);
+    }
+
+    private async Task MudarGrupo(string letra)
+    {
+        _grupoAtivo = letra;
+        await CarregarGrupo(letra);
+    }
+
+    private async Task CarregarGrupo(string letra)
+    {
+        _grupoDto = _grupos.FirstOrDefault(g => g.Letra == letra);
+        if (_grupoDto is null) return;
+
+        var jogos = await SimuladorService.GetJogosPorGrupoAsync(letra);
+
+        foreach (var jogo in jogos)
+        {
+            if (_placares.TryGetValue(jogo.JogoId, out var placar))
+            {
+                jogo.GolsMandante  = placar.GolsMandante;
+                jogo.GolsVisitante = placar.GolsVisitante;
+            }
+        }
+
+        _jogosGrupoAtivo = jogos;
+        _classificacao   = SimuladorService.CalcularClassificacao(jogos, _grupoDto.Selecoes);
+    }
+
+    private async Task OnPlacarAlterado((int JogoId, int? GolsMandante, int? GolsVisitante) args)
+    {
+        _placares[args.JogoId] = (args.GolsMandante, args.GolsVisitante);
+
+        await SimuladorService.SalvarPlacarAsync(_simulacaoId, args.JogoId, args.GolsMandante, args.GolsVisitante);
+
+        var jogo = _jogosGrupoAtivo.FirstOrDefault(j => j.JogoId == args.JogoId);
+        if (jogo is not null)
+        {
+            jogo.GolsMandante  = args.GolsMandante;
+            jogo.GolsVisitante = args.GolsVisitante;
+        }
+
+        if (_grupoDto is not null)
+            _classificacao = SimuladorService.CalcularClassificacao(_jogosGrupoAtivo, _grupoDto.Selecoes);
+    }
+
+    private async Task LimparGrupo()
+    {
+        await SimuladorService.LimparGrupoAsync(_simulacaoId, _grupoAtivo);
+        var jogoIds = _jogosGrupoAtivo.Select(j => j.JogoId).ToHashSet();
+        foreach (var id in jogoIds) _placares.Remove(id);
+        await CarregarGrupo(_grupoAtivo);
+    }
+
+    private async Task LimparTudo()
+    {
+        await SimuladorService.LimparTudoAsync(_simulacaoId);
+        _placares.Clear();
+        await CarregarGrupo(_grupoAtivo);
+    }
+}

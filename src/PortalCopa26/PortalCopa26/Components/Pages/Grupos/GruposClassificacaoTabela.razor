@@ -1,0 +1,75 @@
+<div class="table-responsive">
+    <table class="table table-sm table-hover mb-0">
+        <thead>
+            <tr>
+                <th style="width:2.5rem">#</th>
+                <th>Seleção</th>
+                <th class="text-center" style="width:2.5rem" title="Jogos">J</th>
+                <th class="text-center" style="width:2.5rem;color:var(--green)" title="Vitórias">V</th>
+                <th class="text-center" style="width:2.5rem" title="Empates">E</th>
+                <th class="text-center" style="width:2.5rem;color:var(--red)" title="Derrotas">D</th>
+                <th class="text-center" style="width:3rem" title="Gols Pró">GP</th>
+                <th class="text-center" style="width:3rem" title="Gols Contra">GC</th>
+                <th class="text-center" style="width:3rem" title="Saldo de Gols">SG</th>
+                <th class="text-center" style="width:3rem" title="Pontos">Pts</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Classificacao)
+            {
+                <tr>
+                    <td class="t-pos @PosClass(item.Classificacao) fw-bold text-center"
+                        style="padding:0.5rem 0.85rem">
+                        @item.Posicao
+                    </td>
+                    <td style="padding:0.5rem 0.85rem">
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="https://api.fifa.com/api/v3/picture/flags-sq-4/@item.CodigoPais"
+                                 alt="@item.NomePais"
+                                 class="flag-xs"
+                                 onerror="this.style.display='none'" />
+                            <span>@item.NomePais</span>
+                        </div>
+                    </td>
+                    <td class="text-center" style="font-size:0.78rem;padding:0.5rem 0.5rem">@item.Jogos</td>
+                    <td class="text-center" style="font-size:0.78rem;padding:0.5rem 0.5rem;color:var(--green)">@item.Vitorias</td>
+                    <td class="text-center" style="font-size:0.78rem;padding:0.5rem 0.5rem">@item.Empates</td>
+                    <td class="text-center" style="font-size:0.78rem;padding:0.5rem 0.5rem;color:var(--red)">@item.Derrotas</td>
+                    <td class="text-center" style="font-size:0.78rem;padding:0.5rem 0.5rem">@item.GolsPro</td>
+                    <td class="text-center" style="font-size:0.78rem;padding:0.5rem 0.5rem">@item.GolsContra</td>
+                    <td class="text-center" style="font-size:0.78rem;padding:0.5rem 0.5rem">@SaldoFormatado(item.SaldoGols)</td>
+                    <td class="text-center t-pts" style="padding:0.5rem 0.85rem">@item.Pontos</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="grupos-legenda d-flex gap-3 flex-wrap mt-2 px-2" style="font-size:0.72rem;color:var(--txt-soft)">
+    <div class="d-flex align-items-center gap-1">
+        <span class="legenda-dot qualify"></span>
+        Classificado (1º e 2º de cada grupo)
+    </div>
+    <div class="d-flex align-items-center gap-1">
+        <span class="legenda-dot playoff"></span>
+        Melhor Terceiro (8 melhores avançam)
+    </div>
+    <div class="d-flex align-items-center gap-1">
+        <span class="legenda-dot elim"></span>
+        Eliminado
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public List<ClassificacaoItemDto> Classificacao { get; set; } = [];
+
+    private static string PosClass(StatusClassificacao status) => status switch
+    {
+        StatusClassificacao.Avanca   => "qualify",
+        StatusClassificacao.Wildcard => "playoff",
+        _                            => string.Empty
+    };
+
+    private static string SaldoFormatado(int saldo) =>
+        saldo > 0 ? $"+{saldo}" : saldo.ToString();
+}

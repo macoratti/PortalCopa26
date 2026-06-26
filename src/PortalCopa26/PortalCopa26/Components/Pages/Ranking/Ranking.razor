@@ -1,0 +1,47 @@
+@page "/ranking"
+@rendermode InteractiveServer
+@inject IRankingService RankingService
+@using PortalCopa26.Services
+@using PortalCopa26.Models
+
+<PageTitle>Ranking FIFA — PortalCopa26</PageTitle>
+
+<div class="portal-page">
+    <div class="page-header">
+        <h1>Ranking FIFA</h1>
+        <p>Classificação oficial das seleções participantes da Copa do Mundo FIFA 2026</p>
+    </div>
+
+    @if (_rankingCompleto.Count > 0)
+    {
+        <RankingTop3 Top3="_rankingCompleto.Take(3).ToList()" />
+    }
+
+    <RankingTabela Items="_rankingFiltrado"
+                   MaxPontuacao="_maxPontuacao"
+                   OnBusca="OnBusca" />
+
+    <p class="mt-2" style="font-size:0.72rem;color:var(--txt-muted)">
+        * Ranking baseado na pontuação FIFA. Seleções participantes da Copa do Mundo FIFA 2026.
+    </p>
+</div>
+
+@code {
+    private List<RankingDto> _rankingCompleto = [];
+    private string _filtro = string.Empty;
+    private decimal _maxPontuacao;
+
+    private List<RankingDto> _rankingFiltrado => string.IsNullOrWhiteSpace(_filtro)
+        ? _rankingCompleto
+        : _rankingCompleto
+            .Where(r => r.Nome.Contains(_filtro, StringComparison.CurrentCultureIgnoreCase))
+            .ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _rankingCompleto = await RankingService.GetRankingAsync();
+        _maxPontuacao = _rankingCompleto.FirstOrDefault()?.Pontuacao ?? 0;
+    }
+
+    private void OnBusca(string filtro) => _filtro = filtro;
+}

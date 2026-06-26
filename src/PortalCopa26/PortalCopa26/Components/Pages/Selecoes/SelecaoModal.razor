@@ -1,0 +1,53 @@
+@inject SelecaoService SelecaoService
+
+@if (_detalhe is not null)
+{
+    <div class="selecao-modal-overlay open" tabindex="-1" autofocus @onkeydown="OnKeyDown" @onclick="Fechar">
+        <div class="selecao-modal" @onclick:stopPropagation="true">
+            <div class="selecao-modal-head">
+                <img src="https://api.fifa.com/api/v3/picture/flags-sq-4/@_detalhe.CodigoPais"
+                     alt="@_detalhe.Nome"
+                     onerror="this.classList.add('flag-err');this.removeAttribute('src')" />
+                <div>
+                    <h2>@_detalhe.Nome</h2>
+                    <div class="sub">
+                        Grupo @_detalhe.Letra · Técnico: @(_detalhe.Tecnico ?? "Técnico não informado")
+                        · @(_detalhe.PosicaoRankingFifa is not null ? $"Ranking FIFA #{_detalhe.PosicaoRankingFifa}" : "Ranking não disponível")
+                    </div>
+                </div>
+                <button class="selecao-modal-close" @onclick="Fechar" aria-label="Fechar">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                </button>
+            </div>
+            <div class="selecao-modal-body">
+                <SelecaoElencoTabela Jogadores="@_detalhe.Jogadores" />
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int? SelecaoId { get; set; }
+    [Parameter] public EventCallback OnFechar { get; set; }
+
+    private SelecaoDetalheDto? _detalhe;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _detalhe = SelecaoId.HasValue
+            ? await SelecaoService.GetDetalheAsync(SelecaoId.Value)
+            : null;
+
+        if (SelecaoId.HasValue && _detalhe is null)
+            await OnFechar.InvokeAsync();
+    }
+
+    private async Task Fechar() => await OnFechar.InvokeAsync();
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") await Fechar();
+    }
+}

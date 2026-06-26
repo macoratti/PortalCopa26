@@ -1,0 +1,65 @@
+@page "/jogos"
+@rendermode InteractiveServer
+@inject JogosService JogosService
+
+<PageTitle>Jogos — PortalCopa26</PageTitle>
+
+<div class="portal-page">
+    <div class="page-header">
+        <h1>Jogos</h1>
+        <p>Fase de grupos · 72 partidas · 11 de junho a 2 de julho de 2026</p>
+    </div>
+
+    <JogosFiltro OnGrupoChanged="OnGrupoChanged" />
+
+    @if (_jogosFiltrados.Count == 0)
+    {
+        <div class="empty-state">Nenhum jogo encontrado para este grupo.</div>
+    }
+    else
+    {
+        @foreach (var (data, jogos) in _jogosPorData)
+        {
+            <div class="day-group">
+                <JogosDataHeader Data="@data" TotalJogos="@jogos.Count" />
+                <div class="game-list">
+                    @foreach (var jogo in jogos)
+                    {
+                        <JogoCard Jogo="@jogo" />
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    private List<JogoDto> _todos = [];
+    private List<JogoDto> _jogosFiltrados = [];
+    private Dictionary<DateTime, List<JogoDto>> _jogosPorData = [];
+    private string _grupoSelecionado = "ALL";
+
+    protected override async Task OnInitializedAsync()
+    {
+        _todos = await JogosService.GetJogosAsync();
+        AplicarFiltro();
+    }
+
+    private void OnGrupoChanged(string grupo)
+    {
+        _grupoSelecionado = grupo;
+        AplicarFiltro();
+    }
+
+    private void AplicarFiltro()
+    {
+        _jogosFiltrados = _grupoSelecionado == "ALL"
+            ? _todos
+            : [.. _todos.Where(j => j.LetraGrupo == _grupoSelecionado)];
+
+        _jogosPorData = _jogosFiltrados
+            .GroupBy(j => j.DataHora.Date)
+            .OrderBy(g => g.Key)
+            .ToDictionary(g => g.Key, g => g.ToList());
+    }
+}

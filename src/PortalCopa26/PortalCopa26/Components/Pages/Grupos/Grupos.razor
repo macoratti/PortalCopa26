@@ -1,0 +1,89 @@
+@page "/grupos"
+@rendermode InteractiveServer
+@inject GruposService GruposService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Grupos — PortalCopa26</PageTitle>
+
+<div class="portal-page">
+    <div class="page-header d-flex align-items-start justify-content-between flex-wrap gap-2">
+        <div>
+            <h1>Grupos</h1>
+            <p>Copa do Mundo FIFA 2026 · 12 grupos</p>
+        </div>
+        <button class="btn btn-gold btn-sm align-self-center" @onclick="IrParaSimulador">
+            ⚽ Simular
+        </button>
+    </div>
+
+    <div class="toolbar mb-3">
+        <div class="group-tabs">
+            @foreach (var grupo in _grupos)
+            {
+                <button class="gtab @(grupo.Letra == _grupoAtivo ? "active" : "")"
+                        @onclick="() => MudarGrupo(grupo.Letra)">
+                    @grupo.Letra
+                </button>
+            }
+        </div>
+    </div>
+
+    @if (_grupoDto is not null)
+    {
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <div class="sim-card">
+                    <div class="sim-card-head">Jogos — Grupo @_grupoDto.Letra</div>
+                    @foreach (var jogo in _jogosGrupoAtivo)
+                    {
+                        <GruposJogoItem Jogo="@jogo" OnResultadoConfirmado="SalvarResultado" />
+                    }
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="sim-card">
+                    <div class="sim-card-head">Classificação — Grupo @_grupoDto.Letra</div>
+                    <div style="padding:0.5rem 0">
+                        <GruposClassificacaoTabela Classificacao="@_classificacao" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private string _grupoAtivo = "A";
+    private List<GrupoSimuladorDto> _grupos = [];
+    private GrupoSimuladorDto? _grupoDto;
+    private List<SimuladorJogoDto> _jogosGrupoAtivo = [];
+    private List<ClassificacaoItemDto> _classificacao = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _grupos = await GruposService.GetGruposAsync();
+        await CarregarGrupo(_grupoAtivo);
+    }
+
+    private async Task MudarGrupo(string letra)
+    {
+        _grupoAtivo = letra;
+        await CarregarGrupo(letra);
+    }
+
+    private async Task CarregarGrupo(string letra)
+    {
+        _grupoDto        = _grupos.FirstOrDefault(g => g.Letra == letra);
+        _jogosGrupoAtivo = await GruposService.GetJogosPorGrupoAsync(letra);
+        _classificacao   = await GruposService.GetClassificacaoDoGrupoAsync(letra);
+    }
+
+    private async Task SalvarResultado((int JogoId, int? GolsMandante, int? GolsVisitante) args)
+    {
+        await GruposService.SalvarResultadoAsync(args.JogoId, args.GolsMandante, args.GolsVisitante);
+        _jogosGrupoAtivo = await GruposService.GetJogosPorGrupoAsync(_grupoAtivo);
+        _classificacao   = await GruposService.GetClassificacaoDoGrupoAsync(_grupoAtivo);
+    }
+
+    private void IrParaSimulador() => NavigationManager.NavigateTo("/simulador");
+}

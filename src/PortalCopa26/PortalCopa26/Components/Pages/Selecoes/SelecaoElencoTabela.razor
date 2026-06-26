@@ -1,0 +1,36 @@
+<div class="table-responsive">
+    <table class="table table-sm table-hover mb-0">
+        <thead>
+            <tr>
+                <th>Jogador</th>
+                <th>Pos.</th>
+                <th class="text-center">Idade</th>
+                <th class="text-center">Gols</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var jogador in Jogadores)
+            {
+                <tr>
+                    <td>@jogador.Nome</td>
+                    <td><span class="pos @PosClasse(jogador.Posicao)">@jogador.Posicao</span></td>
+                    <td class="text-center">@jogador.Idade</td>
+                    <td class="text-center fw-bold" style="color:var(--gold)">@jogador.GolsSelecao</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public List<JogadorDto> Jogadores { get; set; } = [];
+
+    private static string PosClasse(string posicao) => posicao switch
+    {
+        "Goleiro" => "pos-gk",
+        "Defensor" => "pos-df",
+        "Meio-campista" => "pos-mf",
+        "Atacante" => "pos-at",
+        _ => ""
+    };
+}

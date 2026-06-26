@@ -1,0 +1,69 @@
+<section class="hero">
+    <div class="hero-inner">
+
+        <!-- Bloco de texto -->
+        <div class="hero-text">
+            <div class="hero-eyebrow"><span></span>Copa do Mundo FIFA</div>
+            <h1 class="hero-title">
+                O Mundo inteiro<br>
+                no seu <span class="accent-gold">portal</span>
+            </h1>
+            <p class="hero-desc">
+                Acompanhe todos os jogos, grupos, seleções e classificação da Copa do Mundo FIFA 2026.
+                Simule resultados e veja como sua seleção chega à final.
+            </p>
+            <div class="hero-actions">
+                <NavLink href="/simulador" class="btn btn-gold btn-lg">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 3l14 9-14 9V3z" />
+                    </svg>
+                    Abrir Simulador
+                </NavLink>
+                <NavLink href="/jogos" class="btn btn-outline btn-lg">Ver Jogos</NavLink>
+            </div>
+        </div>
+
+        <!-- Logo FIFA 2026 -->
+        <div class="hero-logo">
+            <img src="https://api.fifa.com/api/v3/picture/tournaments-sq-4/285023"
+                 alt="Copa do Mundo FIFA 2026"
+                 onerror="this.style.display='none'" />
+            <div class="hero-logo-label">FIFA World Cup 2026™</div>
+        </div>
+
+        <!-- Países-sede -->
+        <div class="hero-flags">
+            <div class="host-card">
+                <img src="https://api.fifa.com/api/v3/picture/flags-sq-4/USA"
+                     alt="EUA"
+                     class="flag-sm"
+                     onerror="this.classList.add('flag-err');this.removeAttribute('src')" />
+                <div class="host-card-info">
+                    <strong>Estados Unidos</strong>
+                    <span>País Sede · 11 estádios</span>
+                </div>
+            </div>
+            <div class="host-card">
+                <img src="https://api.fifa.com/api/v3/picture/flags-sq-4/CAN"
+                     alt="Canadá"
+                     class="flag-sm"
+                     onerror="this.classList.add('flag-err');this.removeAttribute('src')" />
+                <div class="host-card-info">
+                    <strong>Canadá</strong>
+                    <span>País Sede · 2 estádios</span>
+                </div>
+            </div>
+            <div class="host-card">
+                <img src="https://api.fifa.com/api/v3/picture/flags-sq-4/MEX"
+                     alt="México"
+                     class="flag-sm"
+                     onerror="this.classList.add('flag-err');this.removeAttribute('src')" />
+                <div class="host-card-info">
+                    <strong>México</strong>
+                    <span>País Sede · 3 estádios</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>

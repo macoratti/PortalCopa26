@@ -1,0 +1,32 @@
+@using PortalCopa26.Models
+
+<div class="card">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <h3>Ranking completo — Participantes Copa 2026</h3>
+        <RankingPesquisa OnBusca="OnBusca" />
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th style="width:3rem">#</th>
+                    <th>Seleção</th>
+                    <th class="text-end">Pontuação FIFA</th>
+                    <th class="text-center" style="width:7rem">Grupo</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Items)
+                {
+                    <RankingLinhaTabela Item="@item" MaxPontuacao="@MaxPontuacao" />
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public List<PortalCopa26.Models.RankingDto> Items { get; set; } = [];
+    [Parameter, EditorRequired] public decimal MaxPontuacao { get; set; }
+    [Parameter] public EventCallback<string> OnBusca { get; set; }
+}

@@ -1,0 +1,33 @@
+@using PortalCopa26.Models
+
+<div class="card mb-3">
+    <div class="card-body py-2 px-3">
+        <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+            <span style="font-size:0.8rem;color:var(--txt-soft)">
+                <strong style="color:var(--txt)">@JogosSimulados</strong> de
+                <strong style="color:var(--txt)">@TotalJogos</strong> jogos simulados
+            </span>
+            <div class="flex-fill" style="min-width:160px;max-width:320px">
+                <div class="progress" style="height:8px">
+                    <div class="progress-bar bg-success"
+                         role="progressbar"
+                         style="width:@Percentual%"
+                         aria-valuenow="@JogosSimulados"
+                         aria-valuemin="0"
+                         aria-valuemax="@TotalJogos">
+                    </div>
+                </div>
+            </div>
+            <span style="font-size:0.8rem;color:var(--txt-soft)">@Percentual%</span>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public int TotalJogos { get; set; }
+    [Parameter, EditorRequired] public int JogosSimulados { get; set; }
+
+    private int Percentual => TotalJogos > 0
+        ? (int)Math.Round(JogosSimulados * 100.0 / TotalJogos)
+        : 0;
+}

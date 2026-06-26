@@ -1,0 +1,75 @@
+@inject ILandingPageService LandingService
+
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title">Próximos Jogos</h2>
+        <NavLink href="/jogos" class="btn btn-outline btn-sm">Ver todos</NavLink>
+    </div>
+
+    @if (_jogos.Count == 0)
+    {
+        <div class="empty-state">Nenhum jogo programado</div>
+    }
+    else
+    {
+        @foreach (var grupo in _jogosPorDia)
+        {
+            <div class="day-group">
+                <div class="day-label">
+                    <h3>@grupo.Key.ToString("dddd, d 'de' MMMM", new System.Globalization.CultureInfo("pt-BR"))</h3>
+                    <span class="badge badge-next">@grupo.Value.Count jogo@(grupo.Value.Count > 1 ? "s" : "")</span>
+                </div>
+                <div class="game-list">
+                    @foreach (var jogo in grupo.Value)
+                    {
+                        <div class="game-card">
+                            <div class="team-side">
+                                <img src="https://api.fifa.com/api/v3/picture/flags-sq-4/@jogo.CodigoPaisMandante"
+                                     alt="@jogo.NomeMandante"
+                                     class="flag-sm"
+                                     onerror="this.classList.add('flag-err');this.removeAttribute('src')" />
+                                <div>
+                                    <div class="team-name">@jogo.NomeMandante</div>
+                                    <div class="team-code">@jogo.CodigoPaisMandante</div>
+                                </div>
+                            </div>
+                            <div class="game-center">
+                                <span class="badge badge-next">Próximo</span>
+                                <div class="game-score">— : —</div>
+                                <div class="game-time">
+                                    @jogo.Hora
+                                    <span class="badge badge-group" style="margin-left:4px">Grp @jogo.GrupoLetra</span>
+                                </div>
+                                <div class="game-meta">@jogo.Estadio · @jogo.Cidade</div>
+                            </div>
+                            <div class="team-side away">
+                                <img src="https://api.fifa.com/api/v3/picture/flags-sq-4/@jogo.CodigoPaisVisitante"
+                                     alt="@jogo.NomeVisitante"
+                                     class="flag-sm"
+                                     onerror="this.classList.add('flag-err');this.removeAttribute('src')" />
+                                <div>
+                                    <div class="team-name">@jogo.NomeVisitante</div>
+                                    <div class="team-code">@jogo.CodigoPaisVisitante</div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+</section>
+
+@code {
+    private List<JogoResumoDto> _jogos = [];
+    private Dictionary<DateTime, List<JogoResumoDto>> _jogosPorDia = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _jogos = await LandingService.GetProximosJogosAsync(2);
+        _jogosPorDia = _jogos
+            .GroupBy(j => j.DataHora.Date)
+            .OrderBy(g => g.Key)
+            .ToDictionary(g => g.Key, g => g.ToList());
+    }
+}

@@ -1,0 +1,32 @@
+@inject IJSRuntime JS
+
+<div class="card" style="padding:1.25rem 1rem 1rem">
+    <div style="position:relative;height:340px">
+        <canvas id="@_canvasId"></canvas>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string[] Labels { get; set; } = [];
+    [Parameter] public decimal[] Dados { get; set; } = [];
+
+    private readonly string _canvasId = $"rankingChart_{Guid.NewGuid():N}";
+    private bool _graficoCriado;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_graficoCriado)
+            return;
+
+        if (Labels.Length == 0 || Dados.Length == 0)
+            return;
+
+        _graficoCriado = true;
+
+        await JS.InvokeVoidAsync(
+            "criarGraficoRanking",
+            _canvasId,
+            Labels,
+            Dados);
+    }
+}

@@ -1,0 +1,45 @@
+<div class="game-card">
+    <div class="team-side">
+        <img src="https://api.fifa.com/api/v3/picture/flags-sq-4/@Jogo.CodigoPaisMandante"
+             alt="@Jogo.NomeMandante"
+             class="flag-sm"
+             onerror="this.classList.add('flag-err');this.removeAttribute('src')" />
+        <div>
+            <div class="team-name">@Jogo.NomeMandante</div>
+            <div class="team-code">@Jogo.CodigoPaisMandante</div>
+        </div>
+    </div>
+
+    <div class="game-center">
+        @if (Jogo.GolsMandante.HasValue && Jogo.GolsVisitante.HasValue)
+        {
+            <span class="badge badge-done">Encerrado</span>
+            <div class="game-score">@Jogo.GolsMandante : @Jogo.GolsVisitante</div>
+        }
+        else
+        {
+            <span class="badge badge-next">Agendado</span>
+            <div class="game-score">— : —</div>
+        }
+        <div class="game-time">
+            @Jogo.Hora
+            <span class="badge badge-group" style="margin-left:4px">Grp @Jogo.LetraGrupo</span>
+        </div>
+        <div class="game-meta">@Jogo.Estadio · @Jogo.Cidade</div>
+    </div>
+
+    <div class="team-side away">
+        <img src="https://api.fifa.com/api/v3/picture/flags-sq-4/@Jogo.CodigoPaisVisitante"
+             alt="@Jogo.NomeVisitante"
+             class="flag-sm"
+             onerror="this.classList.add('flag-err');this.removeAttribute('src')" />
+        <div>
+            <div class="team-name">@Jogo.NomeVisitante</div>
+            <div class="team-code">@Jogo.CodigoPaisVisitante</div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public JogoDto Jogo { get; set; } = default!;
+}

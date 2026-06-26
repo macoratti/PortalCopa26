@@ -1,0 +1,12 @@
+<div class="team-card" @onclick="() => OnSelecionar.InvokeAsync(Selecao.Id)" role="button" tabindex="0">
+    <img src="https://api.fifa.com/api/v3/picture/flags-sq-4/@Selecao.CodigoPais"
+         alt="@Selecao.Nome"
+         onerror="this.classList.add('flag-err');this.removeAttribute('src')" />
+    <div class="team-card-name">@Selecao.Nome</div>
+    <div class="team-card-sub">Grupo @Selecao.Letra · <span class="badge badge-group">@Selecao.CodigoPais</span></div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public SelecaoListaDto Selecao { get; set; } = default!;
+    [Parameter] public EventCallback<int> OnSelecionar { get; set; }
+}
