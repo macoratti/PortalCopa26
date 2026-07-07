@@ -1,6 +1,8 @@
-# PortalCopa26
+# PortalCopa26 ⚽🏆
 
-> Portal informativo e interativo da Copa do Mundo FIFA 2026, desenvolvido com .NET 10 e Blazor Web App.
+> Portal informativo e interativo da Copa do Mundo FIFA 2026, desenvolvido com .NET 10 e Blazor Web App durante o mini-curso **Spec-Driven Development na prática com OpenSpec e Claude Code**.
+
+Aplicação criada utilizando Inteligência Artificial para especificar, implementar e evoluir funcionalidades de forma incremental e orientada por especificações.
 
 ---
 
@@ -36,6 +38,8 @@ A aplicação é inteiramente construída sobre dados oficiais da Copa do Mundo 
 | Front-end | Bootstrap 5 · CSS Scoped |
 | Gráficos | Chart.js via JSInterop |
 | Flags & imagens | FIFA API · FIFA Digital Hub |
+| Metodologia | Spec-Driven Development (SDD) |
+| Ferramentas SDD | OpenSpec · Claude Code |
 
 ---
 
@@ -284,16 +288,6 @@ dotnet run --project PortalCopa26
 
 O banco de dados SQLite (`copa2026.db`) é criado e populado automaticamente no primeiro startup. Nenhuma configuração adicional é necessária.
 
-### Estrutura da connection string (appsettings.json)
-
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Data Source=copa2026.db"
-  }
-}
-```
-
 ### Recriar o banco de dados
 
 Para recriar os dados do zero, apague o arquivo `copa2026.db` e reinicie a aplicação. O seed executará novamente, repovoando todas as tabelas a partir dos arquivos da pasta `fontes/`.
@@ -301,8 +295,6 @@ Para recriar os dados do zero, apague o arquivo `copa2026.db` e reinicie a aplic
 ---
 
 ## Capturas de Tela Sugeridas
-
-> As imagens abaixo representam as telas principais a documentar no repositório.
 
 | Tela | Rota | Conteúdo sugerido |
 |---|---|---|
@@ -312,10 +304,8 @@ Para recriar os dados do zero, apague o arquivo `copa2026.db` e reinicie a aplic
 | Seleções | `/selecoes` | Grid de cards com modal de elenco aberto |
 | Ranking FIFA | `/ranking` | Top 3 em destaque + tabela com pesquisa ativa |
 | Simulador | `/simulador` | Grupo com placares preenchidos e classificação calculada |
-| Oitavas | `/oitavas` | Cards com times propagados das Oitavas |
+| Oitavas | `/oitavas` | Cards com times propagados |
 | Final | `/final` | Painel do campeão com confete e troféu dourado |
-
-Para capturar: execute a aplicação, preencha alguns placares no simulador e nas fases eliminatórias, e registre as telas com os dados populados.
 
 ---
 
@@ -323,19 +313,17 @@ Para capturar: execute a aplicação, preencha alguns placares no simulador e na
 
 ### Funcionalidades previstas
 
-- **Fase de grupos oficial** — exibição de resultados reais dos 72 jogos (quando ocorrerem) separados dos resultados simulados
-- **Wildcard automático** — cálculo automático dos 8 melhores terceiros colocados para popular a Segunda Fase
+- **Fase de grupos oficial** — exibição de resultados reais separados dos simulados
+- **Wildcard automático** — cálculo dos 8 melhores terceiros colocados para popular a Segunda Fase
 - **Chaveamento visual** — diagrama interativo do bracket completo do mata-mata
 - **Estatísticas avançadas** — artilheiros, assistências, cartões por seleção
-- **Comparativo entre seleções** — confrontos históricos e estatísticas face a face
 
 ### Evoluções técnicas
 
 - **Múltiplas simulações** — salvar e nomear diferentes cenários simulados
-- **Migração para arquitetura em camadas** — separar a API (ASP.NET Core Web API) do front-end (Blazor WASM)
+- **Migração para arquitetura em camadas** — separar a API do front-end (Blazor WASM)
 - **Atualização automática de resultados** — integração com API oficial da FIFA
 - **PWA** — instalação como aplicativo no dispositivo móvel
-- **Testes automatizados** — cobertura de serviços e calculadora de classificação
 
 ---
 
@@ -359,10 +347,63 @@ Nenhum dado é inventado ou estimado. Datas, horários, estádios e confrontos r
 
 ---
 
-## Licença
+## Sobre o Mini-Curso
 
-Este projeto é desenvolvido para fins educacionais e informativos sobre a Copa do Mundo FIFA 2026.
+Este repositório foi criado durante o mini-curso **Spec-Driven Development na prática com OpenSpec e Claude Code**, cujo objetivo é demonstrar como utilizar IA e metodologias orientadas por especificações no desenvolvimento de software real.
+
+### O que é Spec-Driven Development (SDD)?
+
+**Spec-Driven Development** é uma abordagem em que funcionalidades são implementadas a partir de especificações formais. Em vez de começar escrevendo código, seguimos o fluxo:
+
+```
+Ideia → Specification → Revisão → Implementação → Validação → Archive
+```
+
+Benefícios: maior clareza dos requisitos, menos ambiguidades, melhor alinhamento entre intenção e implementação, código mais consistente e fácil de manter.
+
+### Fluxo SDD utilizado neste projeto
+
+```
+/opsx:propose   → cria Specification (proposal + design + specs + tasks)
+       ↓
+sdd-reviewer    → subagente revisa os artefatos antes da implementação
+       ↓
+/opsx:apply     → implementa as tarefas da Specification
+       ↓
+/opsx:archive   → arquiva a mudança concluída, sincronizando as specs principais
+```
+
+### Estrutura das Specifications
+
+Cada mudança implementada possui sua própria specification em `openspec/changes/`:
+
+```
+openspec/
+├── specs/                        # Especificações vivas (estado atual do sistema)
+└── changes/
+    ├── <change-ativa>/           # Change em andamento
+    │   ├── proposal.md           # O quê e por quê
+    │   ├── design.md             # Como (decisões técnicas)
+    │   ├── specs/                # Requisitos por capacidade
+    │   └── tasks.md              # Lista de tarefas
+    └── archive/                  # Histórico de mudanças concluídas
+        └── YYYY-MM-DD-<name>/
+```
 
 ---
 
-*Desenvolvido com .NET 10 · Blazor Web App · EF Core · SQLite · Bootstrap 5 · Chart.js*
+## Autor
+
+**José Carlos Macoratti**
+
+Microsoft MVP · [Canal YouTube @macoratti](https://www.youtube.com/@macoratti)
+
+---
+
+## Licença
+
+Este projeto é disponibilizado para fins de estudo e aprendizado.
+
+---
+
+*Desenvolvido com .NET 10 · Blazor Web App · EF Core · SQLite · Bootstrap 5 · Chart.js · OpenSpec · Claude Code*
