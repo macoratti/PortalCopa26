@@ -49,6 +49,151 @@ public static class SeedData
             AtribuirTecnicos(selecoes);
             await context.SaveChangesAsync();
         }
+
+        if (!await context.Jogos.AnyAsync(j => j.Fase == "Segunda Fase"))
+        {
+            var estadios = await context.EstadioSedes.ToListAsync();
+            var selecoes = await context.Selecoes.ToListAsync();
+            var jogosF2 = SeedJogosSegundaFase(estadios, selecoes);
+            await context.Jogos.AddRangeAsync(jogosF2);
+            await context.SaveChangesAsync();
+        }
+
+        if (!await context.Jogos.AnyAsync(j => j.Fase == "Oitavas"))
+        {
+            var estadios = await context.EstadioSedes.ToListAsync();
+            await SeedJogosOitavasAsync(context, estadios);
+        }
+
+        if (!await context.Jogos.AnyAsync(j => j.Fase == "Quartas"))
+        {
+            var estadios = await context.EstadioSedes.ToListAsync();
+            await SeedJogosQuartasAsync(context, estadios);
+        }
+
+        if (!await context.Jogos.AnyAsync(j => j.Fase == "Semifinais"))
+        {
+            var estadios = await context.EstadioSedes.ToListAsync();
+            await SeedJogosSemifinaisAsync(context, estadios);
+        }
+
+        if (!await context.Jogos.AnyAsync(j => j.Fase == "Terceiro Lugar" || j.Fase == "Final"))
+        {
+            var estadios = await context.EstadioSedes.ToListAsync();
+            await SeedJogosFinaisAsync(context, estadios);
+        }
+    }
+
+    private static async Task SeedJogosFinaisAsync(AppDbContext context, List<EstadioSede> estadios)
+    {
+        var e = (string nome) => estadios.First(x => x.Nome == nome);
+
+        var semifinais = await context.Jogos
+            .Where(j => j.Fase == "Semifinais")
+            .ToDictionaryAsync(j => j.NumeroNaFase!.Value);
+
+        if (semifinais.Count < 2)
+        {
+            Console.WriteLine("⚠️ Seed Final: Semifinais não encontradas. Jogos da Final não serão inseridos.");
+            return;
+        }
+
+        var finais = new List<Jogo>
+        {
+            new() { NumeroNaFase = 1, DataHora = new DateTime(2026, 7, 18, 18, 0, 0), JogoOrigemMandante = semifinais[1], JogoOrigemVisitante = semifinais[2], EstadioSede = e("Hard Rock Stadium"), Estadio = "Hard Rock Stadium", Cidade = "Miami",                 Fase = "Terceiro Lugar" },
+            new() { NumeroNaFase = 1, DataHora = new DateTime(2026, 7, 19, 16, 0, 0), JogoOrigemMandante = semifinais[1], JogoOrigemVisitante = semifinais[2], EstadioSede = e("MetLife Stadium"),   Estadio = "MetLife Stadium",   Cidade = "Nova York/New Jersey", Fase = "Final"          },
+        };
+
+        await context.Jogos.AddRangeAsync(finais);
+        await context.SaveChangesAsync();
+    }
+
+    private static List<Jogo> SeedJogosSegundaFase(List<EstadioSede> estadios, List<Selecao> selecoes)
+    {
+        var s = (string cod) => selecoes.First(x => x.CodigoPais == cod);
+        var e = (string nome) => estadios.First(x => x.Nome == nome);
+
+        return
+        [
+            new() { NumeroNaFase = 3,  DataHora = new DateTime(2026, 6, 28, 16,  0, 0), SelecaoMandante = s("RSA"), SelecaoVisitante = s("CAN"), EstadioSede = e("SoFi Stadium"),            Estadio = "SoFi Stadium",            Cidade = "Los Angeles",           Fase = "Segunda Fase" },
+            new() { NumeroNaFase = 9,  DataHora = new DateTime(2026, 6, 29, 14,  0, 0), SelecaoMandante = s("BRA"), SelecaoVisitante = s("JPN"), EstadioSede = e("NRG Stadium"),             Estadio = "NRG Stadium",             Cidade = "Houston",               Fase = "Segunda Fase" },
+            new() { NumeroNaFase = 1,  DataHora = new DateTime(2026, 6, 29, 17, 30, 0), SelecaoMandante = s("GER"), SelecaoVisitante = s("PAR"), EstadioSede = e("Gillette Stadium"),        Estadio = "Gillette Stadium",        Cidade = "Boston",                Fase = "Segunda Fase" },
+            new() { NumeroNaFase = 4,  DataHora = new DateTime(2026, 6, 29, 22,  0, 0), SelecaoMandante = s("NED"), SelecaoVisitante = s("MAR"), EstadioSede = e("Estadio BBVA"),            Estadio = "Estadio BBVA",            Cidade = "Monterrey",             Fase = "Segunda Fase" },
+            new() { NumeroNaFase = 10, DataHora = new DateTime(2026, 6, 30, 14,  0, 0), SelecaoMandante = s("CIV"), SelecaoVisitante = s("NOR"), EstadioSede = e("AT&T Stadium"),            Estadio = "AT&T Stadium",            Cidade = "Dallas",                Fase = "Segunda Fase" },
+            new() { NumeroNaFase = 2,  DataHora = new DateTime(2026, 6, 30, 18,  0, 0), SelecaoMandante = s("FRA"), SelecaoVisitante = s("SWE"), EstadioSede = e("MetLife Stadium"),         Estadio = "MetLife Stadium",         Cidade = "Nova York/New Jersey",  Fase = "Segunda Fase" },
+            new() { NumeroNaFase = 11, DataHora = new DateTime(2026, 6, 30, 22,  0, 0), SelecaoMandante = s("MEX"), SelecaoVisitante = s("ECU"), EstadioSede = e("Estádio Azteca"),          Estadio = "Estádio Azteca",          Cidade = "Cidade do México",      Fase = "Segunda Fase" },
+            new() { NumeroNaFase = 12, DataHora = new DateTime(2026, 7,  1, 13,  0, 0), SelecaoMandante = s("ENG"), SelecaoVisitante = s("COD"), EstadioSede = e("Mercedes-Benz Stadium"),   Estadio = "Mercedes-Benz Stadium",   Cidade = "Atlanta",               Fase = "Segunda Fase" },
+            new() { NumeroNaFase = 8,  DataHora = new DateTime(2026, 7,  1, 17,  0, 0), SelecaoMandante = s("BEL"), SelecaoVisitante = s("SEN"), EstadioSede = e("Lumen Field"),             Estadio = "Lumen Field",             Cidade = "Seattle",               Fase = "Segunda Fase" },
+            new() { NumeroNaFase = 7,  DataHora = new DateTime(2026, 7,  1, 21,  0, 0), SelecaoMandante = s("USA"), SelecaoVisitante = s("BIH"), EstadioSede = e("Levi's Stadium"),          Estadio = "Levi's Stadium",          Cidade = "San Francisco",         Fase = "Segunda Fase" },
+            new() { NumeroNaFase = 6,  DataHora = new DateTime(2026, 7,  2, 16,  0, 0), SelecaoMandante = s("ESP"), SelecaoVisitante = s("AUT"), EstadioSede = e("SoFi Stadium"),            Estadio = "SoFi Stadium",            Cidade = "Los Angeles",           Fase = "Segunda Fase" },
+            new() { NumeroNaFase = 5,  DataHora = new DateTime(2026, 7,  2, 20,  0, 0), SelecaoMandante = s("POR"), SelecaoVisitante = s("CRO"), EstadioSede = e("BMO Field"),               Estadio = "BMO Field",               Cidade = "Toronto",               Fase = "Segunda Fase" },
+            new() { NumeroNaFase = 15, DataHora = new DateTime(2026, 7,  3,  0,  0, 0), SelecaoMandante = s("SUI"), SelecaoVisitante = s("ALG"), EstadioSede = e("BC Place"),                Estadio = "BC Place",                Cidade = "Vancouver",             Fase = "Segunda Fase" },
+            new() { NumeroNaFase = 14, DataHora = new DateTime(2026, 7,  3, 15,  0, 0), SelecaoMandante = s("AUS"), SelecaoVisitante = s("EGY"), EstadioSede = e("AT&T Stadium"),            Estadio = "AT&T Stadium",            Cidade = "Dallas",                Fase = "Segunda Fase" },
+            new() { NumeroNaFase = 13, DataHora = new DateTime(2026, 7,  3, 19,  0, 0), SelecaoMandante = s("ARG"), SelecaoVisitante = s("CPV"), EstadioSede = e("Hard Rock Stadium"),       Estadio = "Hard Rock Stadium",       Cidade = "Miami",                 Fase = "Segunda Fase" },
+            new() { NumeroNaFase = 16, DataHora = new DateTime(2026, 7,  3, 22, 30, 0), SelecaoMandante = s("COL"), SelecaoVisitante = s("GHA"), EstadioSede = e("Arrowhead Stadium"),       Estadio = "Arrowhead Stadium",       Cidade = "Kansas City",           Fase = "Segunda Fase" },
+        ];
+    }
+
+    private static async Task SeedJogosOitavasAsync(AppDbContext context, List<EstadioSede> estadios)
+    {
+        var e = (string nome) => estadios.First(x => x.Nome == nome);
+
+        var f2 = await context.Jogos
+            .Where(j => j.Fase == "Segunda Fase")
+            .ToDictionaryAsync(j => j.NumeroNaFase!.Value);
+
+        var oitavas = new List<Jogo>
+        {
+            new() { NumeroNaFase = 1, DataHora = new DateTime(2026, 7, 4, 18,  0, 0), JogoOrigemMandante = f2[1],  JogoOrigemVisitante = f2[2],  EstadioSede = e("Lincoln Financial Field"), Estadio = "Lincoln Financial Field", Cidade = "Filadélfia",           Fase = "Oitavas" },
+            new() { NumeroNaFase = 2, DataHora = new DateTime(2026, 7, 4, 14,  0, 0), JogoOrigemMandante = f2[3],  JogoOrigemVisitante = f2[4],  EstadioSede = e("NRG Stadium"),             Estadio = "NRG Stadium",             Cidade = "Houston",              Fase = "Oitavas" },
+            new() { NumeroNaFase = 3, DataHora = new DateTime(2026, 7, 6, 16,  0, 0), JogoOrigemMandante = f2[5],  JogoOrigemVisitante = f2[6],  EstadioSede = e("AT&T Stadium"),            Estadio = "AT&T Stadium",            Cidade = "Dallas",               Fase = "Oitavas" },
+            new() { NumeroNaFase = 4, DataHora = new DateTime(2026, 7, 6, 21,  0, 0), JogoOrigemMandante = f2[7],  JogoOrigemVisitante = f2[8],  EstadioSede = e("Lumen Field"),             Estadio = "Lumen Field",             Cidade = "Seattle",              Fase = "Oitavas" },
+            new() { NumeroNaFase = 5, DataHora = new DateTime(2026, 7, 5, 17,  0, 0), JogoOrigemMandante = f2[9],  JogoOrigemVisitante = f2[10], EstadioSede = e("MetLife Stadium"),         Estadio = "MetLife Stadium",         Cidade = "Nova York/New Jersey", Fase = "Oitavas" },
+            new() { NumeroNaFase = 6, DataHora = new DateTime(2026, 7, 5, 21,  0, 0), JogoOrigemMandante = f2[11], JogoOrigemVisitante = f2[12], EstadioSede = e("Estádio Azteca"),          Estadio = "Estádio Azteca",          Cidade = "Cidade do México",     Fase = "Oitavas" },
+            new() { NumeroNaFase = 7, DataHora = new DateTime(2026, 7, 7, 13,  0, 0), JogoOrigemMandante = f2[13], JogoOrigemVisitante = f2[14], EstadioSede = e("Mercedes-Benz Stadium"),   Estadio = "Mercedes-Benz Stadium",   Cidade = "Atlanta",              Fase = "Oitavas" },
+            new() { NumeroNaFase = 8, DataHora = new DateTime(2026, 7, 7, 17,  0, 0), JogoOrigemMandante = f2[15], JogoOrigemVisitante = f2[16], EstadioSede = e("BC Place"),                Estadio = "BC Place",                Cidade = "Vancouver",            Fase = "Oitavas" },
+        };
+
+        await context.Jogos.AddRangeAsync(oitavas);
+        await context.SaveChangesAsync();
+    }
+
+    private static async Task SeedJogosQuartasAsync(AppDbContext context, List<EstadioSede> estadios)
+    {
+        var e = (string nome) => estadios.First(x => x.Nome == nome);
+
+        var oit = await context.Jogos
+            .Where(j => j.Fase == "Oitavas")
+            .ToDictionaryAsync(j => j.NumeroNaFase!.Value);
+
+        var quartas = new List<Jogo>
+        {
+            new() { NumeroNaFase = 1, DataHora = new DateTime(2026, 7,  9, 17, 0, 0), JogoOrigemMandante = oit[1], JogoOrigemVisitante = oit[2], EstadioSede = e("Gillette Stadium"),      Estadio = "Gillette Stadium",      Cidade = "Boston",       Fase = "Quartas" },
+            new() { NumeroNaFase = 2, DataHora = new DateTime(2026, 7, 10, 16, 0, 0), JogoOrigemMandante = oit[3], JogoOrigemVisitante = oit[4], EstadioSede = e("SoFi Stadium"),           Estadio = "SoFi Stadium",           Cidade = "Los Angeles",  Fase = "Quartas" },
+            new() { NumeroNaFase = 3, DataHora = new DateTime(2026, 7, 11, 18, 0, 0), JogoOrigemMandante = oit[5], JogoOrigemVisitante = oit[6], EstadioSede = e("Hard Rock Stadium"),      Estadio = "Hard Rock Stadium",      Cidade = "Miami",        Fase = "Quartas" },
+            new() { NumeroNaFase = 4, DataHora = new DateTime(2026, 7, 11, 22, 0, 0), JogoOrigemMandante = oit[7], JogoOrigemVisitante = oit[8], EstadioSede = e("Arrowhead Stadium"),      Estadio = "Arrowhead Stadium",      Cidade = "Kansas City",  Fase = "Quartas" },
+        };
+
+        await context.Jogos.AddRangeAsync(quartas);
+        await context.SaveChangesAsync();
+    }
+
+    private static async Task SeedJogosSemifinaisAsync(AppDbContext context, List<EstadioSede> estadios)
+    {
+        var e = (string nome) => estadios.First(x => x.Nome == nome);
+
+        var qrt = await context.Jogos
+            .Where(j => j.Fase == "Quartas")
+            .ToDictionaryAsync(j => j.NumeroNaFase!.Value);
+
+        var semifinais = new List<Jogo>
+        {
+            new() { NumeroNaFase = 1, DataHora = new DateTime(2026, 7, 14, 16, 0, 0), JogoOrigemMandante = qrt[1], JogoOrigemVisitante = qrt[2], EstadioSede = e("AT&T Stadium"),           Estadio = "AT&T Stadium",           Cidade = "Dallas",   Fase = "Semifinais" },
+            new() { NumeroNaFase = 2, DataHora = new DateTime(2026, 7, 15, 16, 0, 0), JogoOrigemMandante = qrt[3], JogoOrigemVisitante = qrt[4], EstadioSede = e("Mercedes-Benz Stadium"),   Estadio = "Mercedes-Benz Stadium",   Cidade = "Atlanta",  Fase = "Semifinais" },
+        };
+
+        await context.Jogos.AddRangeAsync(semifinais);
+        await context.SaveChangesAsync();
     }
 
     private static List<EstadioSede> SeedEstadiosSede()

@@ -1,0 +1,254 @@
+@page "/oitavas"
+@rendermode InteractiveServer
+@using System.Globalization
+@inject FaseEliminatoriaService FaseService
+
+<PageTitle>Oitavas de Final — PortalCopa26</PageTitle>
+
+<div class="portal-page">
+    <div class="page-header">
+        <h1>Oitavas de Final <span class="oitavas-badge">16 avos · Eliminatórias</span></h1>
+        <p>8 partidas · 4 a 7 de julho de 2026 · Vencedores avançam para as Quartas de Final</p>
+    </div>
+
+    @if (_temPendentes)
+    {
+        <div class="fase2-aviso">
+            ⚠️ Alguns confrontos ainda dependem de resultados da <a href="/fase2">Fase 2</a>.
+            Registre os placares lá para que os times apareçam aqui automaticamente.
+        </div>
+    }
+
+    @if (!_carregado)
+    {
+        <div class="empty-state">Carregando jogos...</div>
+    }
+    else
+    {
+        @foreach (var (data, jogos) in _porData)
+        {
+            <div class="day-group">
+                <div class="day-label">
+                    <h3>@data.ToString("dddd, d 'de' MMMM", new CultureInfo("pt-BR"))</h3>
+                    <span class="badge badge-next">@jogos.Count jogo@(jogos.Count > 1 ? "s" : "")</span>
+                </div>
+                <div class="game-list">
+                    @foreach (var j in jogos)
+                    {
+                        <div class="game-card">
+                            <div class="team-side @(MandanteVenceu(j) ? "winner" : "")">
+                                @if (j.MandanteDefinido)
+                                {
+                                    <img src="https://api.fifa.com/api/v3/picture/flags-sq-4/@j.MandanteCodigoPais"
+                                         alt="@j.MandanteNome" class="flag-sm"
+                                         onerror="this.classList.add('flag-err');this.removeAttribute('src')" />
+                                }
+                                else
+                                {
+                                    <span class="tbd-flag">?</span>
+                                }
+                                <div>
+                                    <div class="team-name">@(j.MandanteNome ?? j.MandantePlaceholder)</div>
+                                    <div class="team-code">@(j.MandanteDefinido ? j.MandanteCodigoPais : "")</div>
+                                </div>
+                            </div>
+
+                            <div class="game-center">
+                                <div class="jogo-num">Oitavas <strong>@j.NumeroNaFase</strong></div>
+                                @if (j.TemResultado)
+                                {
+                                    <span class="badge badge-done">Encerrado</span>
+                                    <div class="game-score">@PlacarDisplay(j)</div>
+                                    <div class="resultado-detalhe">@ResultadoDetalhe(j)</div>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-next">Agendado</span>
+                                    <div class="game-score">— : —</div>
+                                }
+                                <div class="game-time">@j.Hora</div>
+                                <div class="game-meta">@j.Estadio · @j.Cidade</div>
+
+                                @if (j.TemResultado && j.VencedorNome is not null)
+                                {
+                                    <div class="avanca-badge">✓ @j.VencedorNome avança@(j.GolsMandantePenaltis.HasValue ? " (pênaltis)" : j.GolsMandanteProrrogacao.HasValue ? " (prorr.)" : "")</div>
+                                }
+
+                                @if (_formJogoId == j.JogoId)
+                                {
+                                    <div class="score-entry-form">
+                                        @if (_erro is not null)
+                                        {
+                                            <div class="alert-err">@_erro</div>
+                                        }
+                                        <div class="score-section-label">Tempo Regulamentar</div>
+                                        <div class="score-inputs">
+                                            <span class="score-label">@(j.MandanteDefinido ? j.MandanteCodigoPais : "Casa")</span>
+                                            <input type="number" min="0" max="30" class="score-input-field"
+                                                   @bind="_gM" @bind:event="oninput" />
+                                            <span class="score-sep">×</span>
+                                            <input type="number" min="0" max="30" class="score-input-field"
+                                                   @bind="_gV" @bind:event="oninput" />
+                                            <span class="score-label">@(j.VisitanteDefinido ? j.VisitanteCodigoPais : "Fora")</span>
+                                        </div>
+
+                                        @if (EmpatadoRegular)
+                                        {
+                                            <div class="score-section-label">Prorrogação (gols adicionais)</div>
+                                            <div class="score-inputs">
+                                                <span class="score-label">@(j.MandanteDefinido ? j.MandanteCodigoPais : "Casa")</span>
+                                                <input type="number" min="0" max="10" class="score-input-field"
+                                                       @bind="_gMPr" @bind:event="oninput" />
+                                                <span class="score-sep">×</span>
+                                                <input type="number" min="0" max="10" class="score-input-field"
+                                                       @bind="_gVPr" @bind:event="oninput" />
+                                                <span class="score-label">@(j.VisitanteDefinido ? j.VisitanteCodigoPais : "Fora")</span>
+                                            </div>
+                                        }
+
+                                        @if (EmpatadoRegular && EmpatadoProrrogacao)
+                                        {
+                                            <div class="score-section-label">Pênaltis</div>
+                                            <div class="score-inputs">
+                                                <span class="score-label">@(j.MandanteDefinido ? j.MandanteCodigoPais : "Casa")</span>
+                                                <input type="number" min="0" max="20" class="score-input-field"
+                                                       @bind="_gMPen" @bind:event="oninput" />
+                                                <span class="score-sep">×</span>
+                                                <input type="number" min="0" max="20" class="score-input-field"
+                                                       @bind="_gVPen" @bind:event="oninput" />
+                                                <span class="score-label">@(j.VisitanteDefinido ? j.VisitanteCodigoPais : "Fora")</span>
+                                            </div>
+                                        }
+
+                                        <div class="form-btns">
+                                            <button class="btn btn-gold btn-sm" @onclick="() => Salvar(j.JogoId)">Salvar</button>
+                                            <button class="btn btn-outline btn-sm" @onclick="FecharForm">Cancelar</button>
+                                            @if (j.TemResultado)
+                                            {
+                                                <button class="limpar-btn" @onclick="() => Limpar(j.JogoId)">Limpar</button>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+
+                                <button class="btn btn-outline btn-sm edit-btn" @onclick="() => AbrirForm(j)"
+                                        disabled="@(!j.MandanteDefinido || !j.VisitanteDefinido)">
+                                    @(j.TemResultado ? "✏️ Editar Placar" : "⚽ Registrar Placar")
+                                </button>
+                            </div>
+
+                            <div class="team-side away @(VisitanteVenceu(j) ? "winner" : "")">
+                                @if (j.VisitanteDefinido)
+                                {
+                                    <img src="https://api.fifa.com/api/v3/picture/flags-sq-4/@j.VisitanteCodigoPais"
+                                         alt="@j.VisitanteNome" class="flag-sm"
+                                         onerror="this.classList.add('flag-err');this.removeAttribute('src')" />
+                                }
+                                else
+                                {
+                                    <span class="tbd-flag">?</span>
+                                }
+                                <div>
+                                    <div class="team-name">@(j.VisitanteNome ?? j.VisitantePlaceholder)</div>
+                                    <div class="team-code">@(j.VisitanteDefinido ? j.VisitanteCodigoPais : "")</div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    private List<JogoEliminatorioDto> _jogos = [];
+    private Dictionary<DateTime, List<JogoEliminatorioDto>> _porData = [];
+    private bool _carregado;
+    private bool _temPendentes;
+
+    private int? _formJogoId;
+    private int? _gM, _gV, _gMPr, _gVPr, _gMPen, _gVPen;
+    private string? _erro;
+
+    private bool EmpatadoRegular => _gM.HasValue && _gV.HasValue && _gM == _gV;
+    private bool EmpatadoProrrogacao => EmpatadoRegular && _gMPr.HasValue && _gVPr.HasValue && _gMPr == _gVPr;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Carregar();
+    }
+
+    private async Task Carregar()
+    {
+        _jogos = await FaseService.GetJogosEliminatoriosAsync("Oitavas");
+        _porData = _jogos
+            .GroupBy(j => j.DataHora.Date)
+            .OrderBy(g => g.Key)
+            .ToDictionary(g => g.Key, g => g.OrderBy(j => j.DataHora).ToList());
+        _temPendentes = _jogos.Any(j => !j.MandanteDefinido || !j.VisitanteDefinido);
+        _carregado = true;
+    }
+
+    private void AbrirForm(JogoEliminatorioDto j)
+    {
+        _formJogoId = j.JogoId;
+        _gM   = j.GolsMandante;
+        _gV   = j.GolsVisitante;
+        _gMPr = j.GolsMandanteProrrogacao;
+        _gVPr = j.GolsVisitanteProrrogacao;
+        _gMPen = j.GolsMandantePenaltis;
+        _gVPen = j.GolsVisitantePenaltis;
+        _erro = null;
+    }
+
+    private void FecharForm()
+    {
+        _formJogoId = null;
+        _erro = null;
+    }
+
+    private async Task Salvar(int jogoId)
+    {
+        var (ok, err) = await FaseService.SalvarResultadoAsync(
+            jogoId, _gM, _gV,
+            EmpatadoRegular ? _gMPr : null,
+            EmpatadoRegular ? _gVPr : null,
+            EmpatadoRegular && EmpatadoProrrogacao ? _gMPen : null,
+            EmpatadoRegular && EmpatadoProrrogacao ? _gVPen : null);
+
+        if (!ok) { _erro = err; return; }
+        _formJogoId = null;
+        await Carregar();
+    }
+
+    private async Task Limpar(int jogoId)
+    {
+        await FaseService.SalvarResultadoAsync(jogoId, null, null, null, null, null, null);
+        _formJogoId = null;
+        await Carregar();
+    }
+
+    private static bool MandanteVenceu(JogoEliminatorioDto j) =>
+        j.TemResultado && j.VencedorCodigoPais is not null && j.VencedorCodigoPais == j.MandanteCodigoPais;
+
+    private static bool VisitanteVenceu(JogoEliminatorioDto j) =>
+        j.TemResultado && j.VencedorCodigoPais is not null && j.VencedorCodigoPais == j.VisitanteCodigoPais;
+
+    private static string PlacarDisplay(JogoEliminatorioDto j)
+    {
+        if (!j.TemResultado) return "— : —";
+        int gM = j.GolsMandante!.Value + (j.GolsMandanteProrrogacao ?? 0);
+        int gV = j.GolsVisitante!.Value + (j.GolsVisitanteProrrogacao ?? 0);
+        return $"{gM} : {gV}";
+    }
+
+    private static string ResultadoDetalhe(JogoEliminatorioDto j)
+    {
+        if (j.GolsMandantePenaltis.HasValue)
+            return $"Pênaltis: {j.GolsMandantePenaltis} × {j.GolsVisitantePenaltis}";
+        if (j.GolsMandanteProrrogacao.HasValue)
+            return "Prorrogação";
+        return string.Empty;
+    }
+}

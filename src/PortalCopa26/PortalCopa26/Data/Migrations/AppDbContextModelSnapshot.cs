@@ -17,17 +17,49 @@ namespace PortalCopa26.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.8");
 
+            modelBuilder.Entity("PortalCopa26.Models.EstadioSede", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Capacidade")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Cidade")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Pais")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EstadioSedes");
+                });
+
             modelBuilder.Entity("PortalCopa26.Models.Grupo", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("Descricao")
+                    b.Property<string>("Letra")
+                        .IsRequired()
+                        .HasMaxLength(2)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Nome")
                         .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
@@ -41,7 +73,7 @@ namespace PortalCopa26.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("Gols")
+                    b.Property<int>("GolsSelecao")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("Idade")
@@ -49,13 +81,12 @@ namespace PortalCopa26.Data.Migrations
 
                     b.Property<string>("Nome")
                         .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
-
-                    b.Property<int>("ParticipacoesCopas")
-                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Posicao")
                         .IsRequired()
+                        .HasMaxLength(20)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("SelecaoId")
@@ -76,6 +107,7 @@ namespace PortalCopa26.Data.Migrations
 
                     b.Property<string>("Cidade")
                         .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("DataHora")
@@ -83,34 +115,71 @@ namespace PortalCopa26.Data.Migrations
 
                     b.Property<string>("Estadio")
                         .IsRequired()
+                        .HasMaxLength(200)
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("EstadioSedeId")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Fase")
                         .IsRequired()
+                        .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
-                    b.Property<int?>("GolsCasa")
+                    b.Property<int?>("GolsMandante")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int?>("GolsFora")
+                    b.Property<int?>("GolsMandantePenaltis")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("GolsMandanteProrrogacao")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("GolsVisitante")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("GolsVisitantePenaltis")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("GolsVisitanteProrrogacao")
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("GrupoId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("SelecaoCasaId")
+                    b.Property<int?>("JogoOrigemMandanteId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("SelecaoForaId")
+                    b.Property<int?>("JogoOrigemVisitanteId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("NumeroNaFase")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("SelecaoMandanteId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("SelecaoVisitanteId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("VencedorId")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("EstadioSedeId");
+
                     b.HasIndex("GrupoId");
 
-                    b.HasIndex("SelecaoCasaId");
+                    b.HasIndex("JogoOrigemMandanteId");
 
-                    b.HasIndex("SelecaoForaId");
+                    b.HasIndex("JogoOrigemVisitanteId");
+
+                    b.HasIndex("SelecaoMandanteId");
+
+                    b.HasIndex("SelecaoVisitanteId");
+
+                    b.HasIndex("VencedorId");
 
                     b.ToTable("Jogos");
                 });
@@ -121,25 +190,23 @@ namespace PortalCopa26.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("CodigoPais")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Confederacao")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
                     b.Property<decimal>("Pontuacao")
+                        .HasPrecision(8, 2)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Posicao")
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("SelecaoNome")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
+                    b.Property<int>("SelecaoId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Variacao")
+                        .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("SelecaoId")
+                        .IsUnique();
 
                     b.ToTable("RankingFifa");
                 });
@@ -152,10 +219,17 @@ namespace PortalCopa26.Data.Migrations
 
                     b.Property<string>("CodigoPais")
                         .IsRequired()
+                        .HasMaxLength(3)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Confederacao")
                         .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FlagUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("GrupoId")
@@ -163,9 +237,11 @@ namespace PortalCopa26.Data.Migrations
 
                     b.Property<string>("Nome")
                         .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("UrlBandeira")
+                    b.Property<string>("Tecnico")
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
@@ -187,8 +263,11 @@ namespace PortalCopa26.Data.Migrations
                     b.Property<string>("Descricao")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IsAtual")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Nome")
-                        .IsRequired()
+                        .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
@@ -202,10 +281,10 @@ namespace PortalCopa26.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("GolsCasa")
+                    b.Property<int?>("GolsMandante")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("GolsFora")
+                    b.Property<int?>("GolsVisitante")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("JogoId")
@@ -220,7 +299,7 @@ namespace PortalCopa26.Data.Migrations
 
                     b.HasIndex("SimulacaoId");
 
-                    b.ToTable("SimulacoesJogos");
+                    b.ToTable("SimulacaoJogos");
                 });
 
             modelBuilder.Entity("PortalCopa26.Models.Jogador", b =>
@@ -236,28 +315,65 @@ namespace PortalCopa26.Data.Migrations
 
             modelBuilder.Entity("PortalCopa26.Models.Jogo", b =>
                 {
+                    b.HasOne("PortalCopa26.Models.EstadioSede", "EstadioSede")
+                        .WithMany("Jogos")
+                        .HasForeignKey("EstadioSedeId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("PortalCopa26.Models.Grupo", "Grupo")
                         .WithMany("Jogos")
                         .HasForeignKey("GrupoId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("PortalCopa26.Models.Selecao", "SelecaoCasa")
-                        .WithMany("JogosCasa")
-                        .HasForeignKey("SelecaoCasaId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                    b.HasOne("PortalCopa26.Models.Jogo", "JogoOrigemMandante")
+                        .WithMany()
+                        .HasForeignKey("JogoOrigemMandanteId")
+                        .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("PortalCopa26.Models.Selecao", "SelecaoFora")
+                    b.HasOne("PortalCopa26.Models.Jogo", "JogoOrigemVisitante")
+                        .WithMany()
+                        .HasForeignKey("JogoOrigemVisitanteId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("PortalCopa26.Models.Selecao", "SelecaoMandante")
+                        .WithMany("JogosMandante")
+                        .HasForeignKey("SelecaoMandanteId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("PortalCopa26.Models.Selecao", "SelecaoVisitante")
                         .WithMany("JogosVisitante")
-                        .HasForeignKey("SelecaoForaId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .HasForeignKey("SelecaoVisitanteId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("PortalCopa26.Models.Selecao", "Vencedor")
+                        .WithMany()
+                        .HasForeignKey("VencedorId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("EstadioSede");
 
                     b.Navigation("Grupo");
 
-                    b.Navigation("SelecaoCasa");
+                    b.Navigation("JogoOrigemMandante");
 
-                    b.Navigation("SelecaoFora");
+                    b.Navigation("JogoOrigemVisitante");
+
+                    b.Navigation("SelecaoMandante");
+
+                    b.Navigation("SelecaoVisitante");
+
+                    b.Navigation("Vencedor");
+                });
+
+            modelBuilder.Entity("PortalCopa26.Models.RankingFifa", b =>
+                {
+                    b.HasOne("PortalCopa26.Models.Selecao", "Selecao")
+                        .WithOne("RankingFifa")
+                        .HasForeignKey("PortalCopa26.Models.RankingFifa", "SelecaoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Selecao");
                 });
 
             modelBuilder.Entity("PortalCopa26.Models.Selecao", b =>
@@ -265,7 +381,7 @@ namespace PortalCopa26.Data.Migrations
                     b.HasOne("PortalCopa26.Models.Grupo", "Grupo")
                         .WithMany("Selecoes")
                         .HasForeignKey("GrupoId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Grupo");
@@ -274,13 +390,13 @@ namespace PortalCopa26.Data.Migrations
             modelBuilder.Entity("PortalCopa26.Models.SimulacaoJogo", b =>
                 {
                     b.HasOne("PortalCopa26.Models.Jogo", "Jogo")
-                        .WithMany()
+                        .WithMany("SimulacaoJogos")
                         .HasForeignKey("JogoId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("PortalCopa26.Models.Simulacao", "Simulacao")
-                        .WithMany("Jogos")
+                        .WithMany("SimulacaoJogos")
                         .HasForeignKey("SimulacaoId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -290,6 +406,11 @@ namespace PortalCopa26.Data.Migrations
                     b.Navigation("Simulacao");
                 });
 
+            modelBuilder.Entity("PortalCopa26.Models.EstadioSede", b =>
+                {
+                    b.Navigation("Jogos");
+                });
+
             modelBuilder.Entity("PortalCopa26.Models.Grupo", b =>
                 {
                     b.Navigation("Jogos");
@@ -297,18 +418,25 @@ namespace PortalCopa26.Data.Migrations
                     b.Navigation("Selecoes");
                 });
 
+            modelBuilder.Entity("PortalCopa26.Models.Jogo", b =>
+                {
+                    b.Navigation("SimulacaoJogos");
+                });
+
             modelBuilder.Entity("PortalCopa26.Models.Selecao", b =>
                 {
                     b.Navigation("Jogadores");
 
-                    b.Navigation("JogosCasa");
+                    b.Navigation("JogosMandante");
 
                     b.Navigation("JogosVisitante");
+
+                    b.Navigation("RankingFifa");
                 });
 
             modelBuilder.Entity("PortalCopa26.Models.Simulacao", b =>
                 {
-                    b.Navigation("Jogos");
+                    b.Navigation("SimulacaoJogos");
                 });
 #pragma warning restore 612, 618
         }

@@ -81,6 +81,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                   .WithMany(e => e.Jogos)
                   .HasForeignKey(j => j.EstadioSedeId)
                   .OnDelete(DeleteBehavior.SetNull);
+            // FKs auto-referenciadas para bracket eliminatório — WithMany() sem argumento
+            entity.HasOne(j => j.JogoOrigemMandante)
+                  .WithMany()
+                  .HasForeignKey(j => j.JogoOrigemMandanteId)
+                  .OnDelete(DeleteBehavior.NoAction);
+            entity.HasOne(j => j.JogoOrigemVisitante)
+                  .WithMany()
+                  .HasForeignKey(j => j.JogoOrigemVisitanteId)
+                  .OnDelete(DeleteBehavior.NoAction);
+            entity.HasOne(j => j.Vencedor)
+                  .WithMany()
+                  .HasForeignKey(j => j.VencedorId)
+                  .OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<RankingFifa>(entity =>

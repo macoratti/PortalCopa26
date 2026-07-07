@@ -1,0 +1,124 @@
+.fase2-badge {
+    display: inline-block;
+    background: rgba(245,166,35,0.15);
+    color: #f5a623;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 20px;
+    border: 1px solid rgba(245,166,35,0.3);
+    margin-left: 8px;
+    vertical-align: middle;
+}
+
+.jogo-num {
+    font-size: 0.7rem;
+    color: #9ab5d8;
+    margin-bottom: 3px;
+}
+
+.jogo-num strong { color: #f0f6ff; }
+
+.resultado-detalhe {
+    font-size: 0.7rem;
+    color: #9ab5d8;
+}
+
+.team-side.winner .team-name { color: #4ade80; font-weight: 700; }
+
+.avanca-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(74,222,128,0.12);
+    color: #4ade80;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 20px;
+    margin-top: 5px;
+    border: 1px solid rgba(74,222,128,0.25);
+}
+
+.score-entry-form {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: rgba(13,31,60,0.6);
+    border-radius: 8px;
+    border: 1px solid #2e4470;
+}
+
+.score-section-label {
+    font-size: 0.7rem;
+    color: #9ab5d8;
+    text-align: center;
+    margin-bottom: 4px;
+    margin-top: 6px;
+}
+
+.score-inputs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 4px;
+}
+
+.score-label {
+    font-size: 0.7rem;
+    color: #9ab5d8;
+    min-width: 32px;
+    text-align: center;
+}
+
+.score-sep {
+    color: #9ab5d8;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.score-input-field {
+    width: 50px;
+    height: 34px;
+    text-align: center;
+    background: #0d1f3c;
+    border: 1px solid #4a88dc;
+    color: #f0f6ff;
+    border-radius: 6px;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.score-input-field:focus { outline: none; border-color: #f5a623; }
+
+.form-btns {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-top: 8px;
+}
+
+.limpar-btn {
+    background: none;
+    border: none;
+    color: #9ab5d8;
+    font-size: 0.72rem;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 2px 4px;
+}
+
+.limpar-btn:hover { color: #ff9999; }
+
+.edit-btn { margin-top: 7px; font-size: 0.72rem; padding: 3px 12px; }
+
+.alert-err {
+    background: rgba(244,63,94,0.1);
+    border: 1px solid rgba(244,63,94,0.3);
+    color: #f43f5e;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    margin-bottom: 8px;
+    text-align: center;
+}

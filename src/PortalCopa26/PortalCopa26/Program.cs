@@ -14,6 +14,7 @@ builder.Services.AddScoped<SimuladorService>();
 builder.Services.AddScoped<GruposService>();
 builder.Services.AddScoped<SelecaoService>();
 builder.Services.AddScoped<IRankingService, RankingService>();
+builder.Services.AddScoped<FaseEliminatoriaService>();
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
@@ -32,8 +33,8 @@ app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages:
 app.UseHttpsRedirection();
 
 app.UseAntiforgery();
-
 app.MapStaticAssets();
+
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

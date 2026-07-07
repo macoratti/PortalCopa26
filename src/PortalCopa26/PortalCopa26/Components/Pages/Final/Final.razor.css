@@ -1,0 +1,268 @@
+.final-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(255,215,0,0.2), rgba(255,165,0,0.15));
+    color: #f5a623;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 20px;
+    border: 1px solid rgba(245,166,35,0.35);
+    margin-left: 8px;
+    vertical-align: middle;
+}
+
+.final-section { margin-bottom: 2.5rem; }
+
+.final-section-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #9ab5d8;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.medal { font-size: 1.2rem; }
+.medal.gold   { filter: drop-shadow(0 0 6px rgba(255,215,0,0.6)); }
+.medal.bronze { filter: drop-shadow(0 0 4px rgba(205,127,50,0.5)); }
+
+/* Matchup card */
+.final-matchup-card {
+    background: rgba(13,31,60,0.6);
+    border: 1px solid #2e4470;
+    border-radius: 14px;
+    overflow: hidden;
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.final-card-gold {
+    border-color: rgba(255,215,0,0.3);
+    box-shadow: 0 0 20px rgba(255,215,0,0.06);
+}
+
+/* Stadium header */
+.stadium-header {
+    position: relative;
+    height: 140px;
+    overflow: hidden;
+    background: rgba(13,31,60,0.8);
+}
+
+.stadium-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.55;
+}
+
+.stadium-overlay {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 8px 14px;
+    background: linear-gradient(transparent, rgba(5,15,35,0.85));
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.stadium-name-overlay { font-size: 0.8rem; color: #f0f6ff; font-weight: 600; }
+.stadium-date-overlay { font-size: 0.72rem; color: #9ab5d8; }
+
+/* Match body */
+.match-body {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 16px;
+}
+
+.team-side {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+}
+
+.team-side.winner .team-name { color: #4ade80; font-weight: 700; }
+
+.team-name { font-size: 0.88rem; font-weight: 600; color: #f0f6ff; }
+.team-name.tbd { font-size: 0.78rem; color: #9ab5d8; font-style: italic; }
+.team-code { font-size: 0.7rem; color: #9ab5d8; font-weight: 600; letter-spacing: 0.05em; }
+
+.flag-md { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; }
+
+.tbd-flag {
+    width: 48px; height: 48px;
+    border-radius: 8px;
+    background: rgba(46,68,112,0.5);
+    border: 1px dashed #4a88dc;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; color: #9ab5d8; font-weight: 700;
+}
+
+/* Match center */
+.match-center {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 130px;
+}
+
+.match-score { font-size: 2rem; font-weight: 800; color: #f0f6ff; letter-spacing: 0.05em; }
+
+.final-score {
+    font-size: 2.4rem;
+    background: linear-gradient(135deg, #f5a623, #ffd700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.resultado-detalhe { font-size: 0.7rem; color: #9ab5d8; }
+
+.avanca-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(74,222,128,0.12);
+    color: #4ade80;
+    font-size: 0.7rem; font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 20px;
+    border: 1px solid rgba(74,222,128,0.25);
+}
+
+.campeao-badge {
+    background: rgba(255,215,0,0.12);
+    color: #ffd700;
+    border-color: rgba(255,215,0,0.3);
+    font-size: 0.75rem;
+}
+
+.edit-btn { margin-top: 4px; font-size: 0.72rem; padding: 3px 12px; }
+
+/* Score form — reutiliza padrão de Semifinais */
+.score-entry-form {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: rgba(13,31,60,0.6);
+    border-radius: 8px;
+    border: 1px solid #2e4470;
+    width: 100%;
+}
+
+.score-section-label { font-size: 0.7rem; color: #9ab5d8; text-align: center; margin-bottom: 4px; margin-top: 6px; }
+
+.score-inputs { display: flex; align-items: center; gap: 6px; justify-content: center; margin-bottom: 4px; }
+
+.score-label { font-size: 0.7rem; color: #9ab5d8; min-width: 32px; text-align: center; }
+
+.score-sep { color: #9ab5d8; font-weight: 700; font-size: 1rem; }
+
+.score-input-field {
+    width: 50px; height: 34px;
+    text-align: center;
+    background: #0d1f3c;
+    border: 1px solid #4a88dc;
+    color: #f0f6ff;
+    border-radius: 6px;
+    font-size: 1.1rem; font-weight: 700;
+}
+
+.score-input-field:focus { outline: none; border-color: #f5a623; }
+
+.form-btns { display: flex; gap: 6px; justify-content: center; margin-top: 8px; }
+
+.limpar-btn {
+    background: none; border: none;
+    color: #9ab5d8; font-size: 0.72rem;
+    cursor: pointer; text-decoration: underline; padding: 2px 4px;
+}
+
+.limpar-btn:hover { color: #ff9999; }
+
+.alert-err {
+    background: rgba(244,63,94,0.1);
+    border: 1px solid rgba(244,63,94,0.3);
+    color: #f43f5e;
+    border-radius: 6px; padding: 4px 10px;
+    font-size: 0.75rem; margin-bottom: 8px; text-align: center;
+}
+
+/* Painel do Campeão */
+.campiao-panel {
+    position: relative;
+    overflow: hidden;
+    margin-top: 2rem;
+    background: linear-gradient(135deg, rgba(255,215,0,0.12) 0%, rgba(255,140,0,0.08) 50%, rgba(255,215,0,0.05) 100%);
+    border: 1px solid rgba(255,215,0,0.35);
+    border-radius: 18px;
+    padding: 2.5rem 1.5rem 2rem;
+    text-align: center;
+    max-width: 480px;
+    margin-left: auto; margin-right: auto;
+}
+
+.campiao-trophy {
+    font-size: 3.5rem;
+    display: block;
+    margin-bottom: 0.75rem;
+    filter: drop-shadow(0 0 16px rgba(255,215,0,0.7));
+    animation: trophy-pulse 2s ease-in-out infinite;
+}
+
+@keyframes trophy-pulse {
+    0%, 100% { transform: scale(1); }
+    50%       { transform: scale(1.08); }
+}
+
+.campiao-flag {
+    width: 96px; height: 96px;
+    border-radius: 12px; object-fit: cover;
+    border: 3px solid rgba(255,215,0,0.5);
+    box-shadow: 0 0 20px rgba(255,215,0,0.25);
+    margin-bottom: 1rem;
+}
+
+.campiao-nome {
+    font-size: 2rem; font-weight: 800;
+    background: linear-gradient(135deg, #ffd700, #f5a623);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 0 0 0.4rem;
+}
+
+.campiao-titulos { font-size: 0.9rem; color: #f5a623; font-weight: 600; margin: 0; }
+
+/* Confete */
+.confetti-wrap {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none; overflow: hidden;
+}
+
+.confetti-piece {
+    position: absolute;
+    top: -12px;
+    left: var(--left);
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    animation: confetti-fall 3s ease-in var(--delay) infinite;
+}
+
+.confetti-piece:nth-child(3n)   { background: #ffd700; }
+.confetti-piece:nth-child(3n+1) { background: #4ade80; border-radius: 50%; }
+.confetti-piece:nth-child(3n+2) { background: #60a5fa; width: 5px; height: 14px; }
+
+@keyframes confetti-fall {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+    80%  { opacity: 0.8; }
+    100% { transform: translateY(320px) rotate(720deg); opacity: 0; }
+}

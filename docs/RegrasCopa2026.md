@@ -103,9 +103,52 @@ As classificações geradas pelo simulador devem utilizar apenas os resultados s
 
 ## Mata-Mata
 
-Em caso de empate:
+Fases Eliminatórias (Mata-Mata)
 
-1. Prorrogação
-2. Pênaltis
+Após a fase de grupos, a competição passa a ser disputada em partidas eliminatórias.
 
-Não existe gol de ouro ou gol de prata.
+As fases eliminatórias da Copa do Mundo de 2026 são:
+
+Segunda Fase
+Oitavas de Final
+Quartas de Final
+Semifinais
+Disputa do Terceiro Lugar
+Final
+
+## Formação dos Confrontos
+
+Cada fase é formada pelos vencedores da fase anterior.
+
+Os confrontos não devem armazenar seleções fixas, mas sim referências aos jogos de origem.
+
+Quando o resultado de um jogo eliminatório for alterado:
+
+o vencedor deve ser recalculado;
+os confrontos das fases seguintes devem ser atualizados automaticamente.
+Resultado do Jogo
+
+Nas fases eliminatórias não pode existir empate.
+
+Um jogo eliminatório pode terminar de três formas:
+
+Vitória no tempo regulamentar;
+Vitória na prorrogação;
+Vitória nos pênaltis.
+
+Prorrogação
+
+Se o placar estiver empatado ao final do tempo regulamentar:
+
+a partida será disputada em uma prorrogação de dois tempos de 15 minutos.
+
+Pênaltis
+
+Persistindo o empate após a prorrogação:
+
+A classificação será decidida por disputa de pênaltis.
+
+Determinação do Vencedor
+
+Todo jogo eliminatório, exceto a Final e a disputa do Terceiro Lugar, deve produzir um classificado para a próxima fase.
+
