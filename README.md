@@ -396,7 +396,7 @@ openspec/
 
 **José Carlos Macoratti**
 
-[Macoratti.Net][https://www.macoratti.net)
+Macoratti.Net - https://www.macoratti.net
 
 ---
 
