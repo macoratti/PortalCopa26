@@ -396,7 +396,7 @@ openspec/
 
 **José Carlos Macoratti**
 
-Microsoft MVP · [Canal YouTube @macoratti](https://www.youtube.com/@macoratti)
+[Macoratti.Net][https://www.macoratti.net)
 
 ---
 
